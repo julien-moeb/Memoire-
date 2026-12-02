@@ -3,7 +3,8 @@ import { useMemo, useRef, useState } from 'react';
 import { enregistrerReponse, type EtatEscalier } from '../../moteur/escalier';
 import { choisir } from '../../moteur/alea';
 import { Bouton } from '../../ui/composants';
-import { BarreTemps } from '../../bilan/composants/commun';
+import { BarreTemps, useCompteARebours } from '../../bilan/composants/commun';
+import { SITUATIONS_PAROLE, STRATEGIES_PAROLE } from '../prises-de-parole';
 import { Fluence } from '../../bilan/composants/Fluence';
 import { RappelMot } from '../composants/RappelMot';
 import { ordonnerItems, prochainItem } from '../selection';
@@ -265,6 +266,99 @@ export function FinContenu({ onContinuer }: { onContinuer: () => void }) {
     <div className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-10 text-center">
       <p className="text-[1.0625rem]">Tous les éléments disponibles pour cet exercice ont été vus aujourd'hui.</p>
       <Bouton onClick={onContinuer}>Continuer</Bouton>
+    </div>
+  );
+}
+
+/**
+ * Exercice 31 : prise de parole guidée. Une situation, une préparation brève, une minute de parole à voix
+ * haute, puis une autoévaluation : mots qui ont manqué, stratégie employée, aisance ressentie. Sans
+ * reconnaissance vocale, l'autoévaluation est la mesure honnête ; elle n'entre pas dans les scores.
+ */
+export function PriseParole({ vus, alea, onTerminer }: PropsExercice) {
+  const situation = useMemo(() => {
+    const jamais = SITUATIONS_PAROLE.filter((s) => !vus.has(s.id));
+    if (jamais.length) return choisir(jamais, alea);
+    return [...SITUATIONS_PAROLE].sort((a, b) => (vus.get(a.id)! < vus.get(b.id)! ? -1 : 1))[0]!;
+  }, [vus, alea]);
+  const [phase, setPhase] = useState<'preparation' | 'parole' | 'evaluation'>('preparation');
+  const [manques, setManques] = useState<number | null>(null);
+  const [strategies, setStrategies] = useState<string[]>([]);
+  const [aisance, setAisance] = useState<number | null>(null);
+  const reste = useCompteARebours(phase === 'preparation' ? 20_000 : 60_000, phase !== 'evaluation', () =>
+    setPhase((p) => (p === 'preparation' ? 'parole' : 'evaluation')),
+  );
+
+  if (phase !== 'evaluation') {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6">
+        <BarreTemps resteMs={reste} totalMs={phase === 'preparation' ? 20_000 : 60_000} />
+        <p className="text-[0.875rem] text-texte-2">{phase === 'preparation' ? 'Préparation · 20 secondes' : 'À vous · parlez à voix haute'}</p>
+        <h2 className="text-[1.375rem] leading-snug font-semibold">{situation.situation}</h2>
+        <p className="text-texte-2">{situation.aide}</p>
+        {phase === 'parole' && <p className="text-center text-[3rem] font-semibold tabular-nums" aria-live="off">{Math.ceil(reste / 1000)}</p>}
+        <Bouton variante="teinte" onClick={() => setPhase(phase === 'preparation' ? 'parole' : 'evaluation')}>
+          {phase === 'preparation' ? 'Je suis prêt' : "J'ai terminé"}
+        </Bouton>
+      </div>
+    );
+  }
+  const choixClasse = (actif: boolean) => `min-h-[48px] rounded-[12px] px-3 font-semibold shadow-sm ${actif ? 'bg-accent text-sur-accent' : 'bg-surface'}`;
+  return (
+    <div className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-6">
+      <h2 className="text-[1.375rem] font-semibold">Comment cela s'est-il passé ?</h2>
+      <fieldset className="space-y-2">
+        <legend className="mb-2 text-[1.0625rem]">Mots qui vous ont manqué</legend>
+        <div className="grid grid-cols-4 gap-2">
+          {[0, 1, 2, 3].map((n) => (
+            <button key={n} type="button" aria-pressed={manques === n} onClick={() => setManques(n)} className={choixClasse(manques === n)}>{n === 3 ? '3 ou +' : n}</button>
+          ))}
+        </div>
+      </fieldset>
+      {manques !== null && manques > 0 && (
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-[1.0625rem]">Ce que vous avez fait (plusieurs choix possibles)</legend>
+          <div className="grid grid-cols-1 gap-2">
+            {STRATEGIES_PAROLE.map((s) => {
+              const actif = strategies.includes(s.id);
+              return (
+                <button key={s.id} type="button" aria-pressed={actif} onClick={() => setStrategies((t) => (actif ? t.filter((x) => x !== s.id) : [...t, s.id]))} className={`${choixClasse(actif)} text-left`}>
+                  {s.libelle}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+      <fieldset className="space-y-2">
+        <legend className="mb-2 text-[1.0625rem]">Aisance ressentie, de 1 (difficile) à 5 (fluide)</legend>
+        <div className="grid grid-cols-5 gap-2">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} type="button" aria-pressed={aisance === n} onClick={() => setAisance(n)} className={choixClasse(aisance === n)}>{n}</button>
+          ))}
+        </div>
+      </fieldset>
+      {manques !== null && manques > 0 && (
+        <p className="text-[0.9375rem] text-texte-2">
+          Décrire le mot ou prendre un mot voisin permet de poursuivre sans s'arrêter ; le mot exact revient souvent en cours de route.
+        </p>
+      )}
+      <Bouton
+        desactive={manques === null || aisance === null}
+        onClick={() =>
+          onTerminer({
+            ...resultatVide('prise-parole'),
+            essais: [{
+              itemId: situation.id, niveau: null, stimulus: situation.situation,
+              reponse: `manques ${manques}; strategies ${strategies.join(',') || 'aucune'}`, correcte: null,
+              tempsReponseMs: null, ecartAffichageMs: null, indice: null,
+            }],
+            metrique: 'autoevaluation', unite: '/5', valeur: aisance ?? NaN,
+          })
+        }
+      >
+        Continuer
+      </Bouton>
     </div>
   );
 }

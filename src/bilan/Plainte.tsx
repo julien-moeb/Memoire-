@@ -8,7 +8,8 @@ export const QUESTIONS: { domaine: Domaine; texte: string }[] = [
   { domaine: 'vitesse', texte: 'Penser ou réagir aussi vite qu’auparavant' },
   { domaine: 'memoire-travail', texte: 'Garder une information en tête pendant que vous l’utilisez' },
   { domaine: 'memoire-episodique', texte: 'Vous souvenir de ce que vous avez lu, entendu ou décidé' },
-  { domaine: 'attention', texte: 'Rester concentré ou mener deux choses de front' },
+  { domaine: 'attention', texte: 'Rester concentré sur une tâche longue ou minutieuse' },
+  { domaine: 'attention-divisee', texte: 'Mener deux choses de front (parler en réfléchissant, écouter en notant)' },
   { domaine: 'flexibilite', texte: 'Passer d’une tâche à une autre, ou résister à une distraction' },
 ];
 

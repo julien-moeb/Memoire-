@@ -239,6 +239,20 @@ function Formulaire({ initial, indiceInitial, nouveau, onAnnuler, onEnregistrer,
         <Choix legende="Interlocuteur" options={INTERLOCUTEURS} valeur={e.interlocuteur} onChange={(v) => maj({ interlocuteur: v })} />
         <Choix legende="Enjeu de la situation, de 1 (faible) à 5 (fort)" options={ECHELLE} valeur={e.enjeu} onChange={(v) => maj({ enjeu: v })} colonnes={5} />
         <Choix legende="Fatigue à ce moment, de 1 (aucune) à 5 (très forte)" options={ECHELLE} valeur={e.fatigue} onChange={(v) => maj({ fatigue: v })} colonnes={5} />
+        <Choix
+          legende={<>Meniez-vous plusieurs choses de front ? <span className="font-normal text-texte-2">(facultatif)</span></>}
+          options={[{ valeur: 'oui', libelle: 'Oui' }, { valeur: 'non', libelle: 'Non' }]}
+          valeur={e.doubleTache === true ? 'oui' : e.doubleTache === false ? 'non' : ''}
+          onChange={(v) => maj({ doubleTache: e.doubleTache === (v === 'oui') ? null : v === 'oui' })}
+          colonnes={2}
+        />
+        <Choix
+          legende={<>Qualité de la nuit précédente, de 1 (mauvaise) à 5 (très bonne) <span className="font-normal text-texte-2">(facultatif)</span></>}
+          options={ECHELLE}
+          valeur={(e.qualiteNuit ?? 0) as 1 | 2 | 3 | 4 | 5}
+          onChange={(v) => maj({ qualiteNuit: e.qualiteNuit === v ? null : v })}
+          colonnes={5}
+        />
 
         <div className="space-y-2">
           <label htmlFor="ep-mot" className="block text-[1rem] font-semibold">Mot cherché <span className="font-normal text-texte-2">(facultatif)</span></label>

@@ -46,7 +46,7 @@ corriger un item, changez son texte et augmentez la `version` de la série.
 | `liste-memoire` | `listes/` | 19 et 21. Listes, méthode des lieux | 14 listes |
 | `paragraphe` | `paragraphes/` | 20. Retenir une note | 8 notes |
 | `decision-lexicale` | `decision-lexicale/` | 2. Mot ou pas mot | 136 mots, 136 pseudo-mots |
-| `strategie` | `strategies/` | 23. Fiches de stratégies | 15 fiches |
+| `strategie` | `strategies/` | 23. Fiches de stratégies | 19 fiches |
 | `forme-bilan` | `bilan/` | Bilan | 4 formes |
 
 Les exercices de vitesse, de mémoire de travail et de fonctions exécutives (double décision, appariement, n-back,

@@ -1,0 +1,72 @@
+{
+  "$schema": "../schemas/strategie.schema.json",
+  "id": "str-fiches-002",
+  "type": "strategie",
+  "titre": "Fiches de stratégies : charge et récupération",
+  "version": 1,
+  "description": "Stratégies centrées sur la charge cognitive (mener plusieurs choses de front, garder une information en tête) et sur la récupération différée (se donner des indices), ainsi que sur le lien entre inquiétude et performance.",
+  "items": [
+    {
+      "id": "str-une-chose",
+      "titre": "Une chose à la fois",
+      "categorie": "organisation",
+      "resume": "Enchaîner les tâches plutôt que les superposer, et protéger les moments qui demandent de la précision.",
+      "quand": "Quand vous devez rédiger, calculer ou décider pendant que les sollicitations s'accumulent (messages, appels, passages au bureau).",
+      "principe": "Mener deux activités de front partage une ressource limitée : chacune se dégrade, et la plus automatique n'est pas toujours celle qu'on croit. Séquencer les tâches coûte moins que les superposer, et réduit les oublis comme les erreurs d'inattention.",
+      "etapes": [
+        "Repérez les deux ou trois tâches de la journée qui demandent le plus de précision.",
+        "Réservez-leur un créneau sans sollicitation : messagerie fermée, téléphone en silencieux, porte fermée si possible.",
+        "En réunion, notez plutôt que de répondre à un message en même temps.",
+        "Si l'on vous interrompt, terminez votre phrase ou votre calcul, notez où vous en êtes, puis répondez."
+      ],
+      "exemple": "« Je termine ce tableau et je vous rappelle dans vingt minutes. » Puis une ligne sur un papier : « reprendre ligne 14, colonne budget ».",
+      "aEviter": "Promettre une réponse immédiate à toute sollicitation : c'est la superposition qui coûte."
+    },
+    {
+      "id": "str-decharger",
+      "titre": "Décharger la mémoire de travail",
+      "categorie": "pendant",
+      "resume": "Sortir de sa tête ce qui doit être retenu pendant qu'on le manipule : noter, reformuler, cocher.",
+      "quand": "Consignes orales, numéros, chiffres d'un dossier, demandes multiples faites en passant.",
+      "principe": "Retenir une information tout en la transformant est ce qui coûte le plus. Ce que l'on écrit n'a plus besoin d'être maintenu : la ressource libérée sert au raisonnement. Reformuler à voix haute vérifie la compréhension et fixe l'information.",
+      "etapes": [
+        "Ayez toujours de quoi noter à portée de main, y compris en déplacement.",
+        "Notez immédiatement les chiffres, noms et échéances, avant de réfléchir à la réponse.",
+        "Reformulez une consigne orale : « si je résume, vous attendez… pour… ».",
+        "Pour les tâches à plusieurs étapes, faites une liste et cochez au fur et à mesure."
+      ],
+      "exemple": "Au téléphone : « Je note : trois dossiers, pour jeudi, à transmettre à la direction. C'est bien cela ? »"
+    },
+    {
+      "id": "str-indices",
+      "titre": "Se donner ses indices",
+      "categorie": "preparation",
+      "resume": "Au moment d'apprendre, rattacher chaque information à une clé qui permettra de la retrouver.",
+      "quand": "Noms de personnes rencontrées, décisions de réunion, informations à restituer plus tard sans support.",
+      "principe": "Une information bien enregistrée peut rester difficile à retrouver seul après un délai, alors qu'un indice la fait revenir aussitôt. Se donner cet indice soi-même, au moment de l'apprentissage, prépare la clé dont on aura besoin.",
+      "etapes": [
+        "Au moment où vous recevez l'information, demandez-vous : à quoi la relier ?",
+        "Choisissez une catégorie, une image, ou un lien avec ce que vous connaissez déjà.",
+        "Redites l'information avec son indice : « Martin, comme le martin-pêcheur, celui du dossier rivière ».",
+        "Le moment venu, cherchez d'abord l'indice : l'information suit souvent."
+      ],
+      "exemple": "Trois décisions de réunion : « budget, calendrier, communication » ; chacune rattachée à son porteur, que vous visualisez autour de la table."
+    },
+    {
+      "id": "str-inquietude",
+      "titre": "Inquiétude et performance",
+      "categorie": "regulation",
+      "resume": "L'inquiétude occupe elle-même la mémoire de travail : la réduire libère des ressources.",
+      "quand": "Avant une réunion ou une prise de parole importante, ou après un épisode qui vous a contrarié.",
+      "principe": "Surveiller ses propres oublis et redouter le prochain mobilise une partie de l'attention et de la mémoire de travail, précisément celles dont on a besoin pour trouver le mot ou suivre l'échange. Ralentir la respiration et dédramatiser l'épisode rendent cette part disponible.",
+      "etapes": [
+        "Avant la situation, prenez une minute de respiration lente (inspiration de quatre secondes, expiration de six).",
+        "Rappelez-vous qu'un mot qui manque se remplace : décrire, reformuler, prendre un temps.",
+        "Après un épisode, notez-le dans le journal plutôt que de le ruminer.",
+        "Observez sur plusieurs semaines si les épisodes se concentrent avec la fatigue ou la charge."
+      ],
+      "exemple": "Dans le couloir avant la réunion : une minute de respiration, puis intérieurement : « si un mot manque, je le décris ».",
+      "outil": "respiration"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import type { Base } from '../stockage/db';
 import type { Episode } from '../stockage/types';
 import { ajouterJours, type DateLocale } from '../moteur/dates';
 import { Bouton } from '../ui/composants';
+import { useApp } from '../etat/contexte';
 import { strategies } from '../seance/contenu';
 import { SITUATIONS, syntheseJournal, type SyntheseJournal } from '../suivi/calculs';
 import * as J from '../suivi/journal';
@@ -16,13 +17,18 @@ import { Respiration } from './Respiration';
 
 export const DUREE_RESPIRATION_SEANCE_MS = 3 * 60_000;
 
-/** Fiche proposée : rotation dans l'ordre du fichier, selon le nombre de volets déjà réalisés. */
-export function ficheDuVolet(rang: number) {
+/** Fiches centrées sur la charge et la récupération, proposées en premier lorsqu'un profil de programme est actif. */
+export const FICHES_PROFIL = ['str-une-chose', 'str-decharger', 'str-indices', 'str-inquietude'];
+
+/** Fiche proposée : rotation dans l'ordre du fichier (les fiches prioritaires d'abord), selon le nombre de volets déjà réalisés. */
+export function ficheDuVolet(rang: number, prioritaires: readonly string[] = []) {
   const toutes = strategies();
-  return toutes[rang % toutes.length]!;
+  const ordre = [...toutes.filter((f) => prioritaires.includes(f.id)), ...toutes.filter((f) => !prioritaires.includes(f.id))];
+  return ordre[rang % ordre.length]!;
 }
 
 export function SeanceComportementale({ db, date, onTerminer }: { db: Base; date: DateLocale; onTerminer: () => void }) {
+  const { reglages } = useApp();
   const [etape, setEtape] = useState<'semaine' | 'fiche' | 'respiration'>('semaine');
   const [synthese, setSynthese] = useState<SyntheseJournal | null>(null);
   const [rang, setRang] = useState<number | null>(null);
@@ -37,7 +43,7 @@ export function SeanceComportementale({ db, date, onTerminer }: { db: Base; date
   }, [db, date]);
 
   if (!synthese || rang === null) return <p className="p-8 text-center text-texte-2" role="status">Chargement…</p>;
-  const fiche = ficheDuVolet(rang);
+  const fiche = ficheDuVolet(rang, reglages.profil ? FICHES_PROFIL : []);
   const numero = etape === 'semaine' ? 1 : etape === 'fiche' ? 2 : 3;
 
   return (

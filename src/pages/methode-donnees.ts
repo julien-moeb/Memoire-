@@ -15,6 +15,10 @@ export const FAMILLES = [
   { famille: 'Méthode des lieux', niveau: 'B', role: 'Stratégie' },
   { famille: 'Fluences, décision lexicale, discrimination, registre', niveau: 'C', role: 'Mesure, échauffement, entraînement écologique' },
   { famille: 'Mémoire de travail et fonctions exécutives', niveau: 'C', role: 'Mesure et maintien, faible poids' },
+  { famille: 'Double tâche à priorité variable', niveau: 'B', role: 'Attention divisée' },
+  { famille: 'Juger et retenir, remise en ordre', niveau: 'C', role: 'Mémoire de travail, avec stratégies explicites' },
+  { famille: 'Repérage de cibles, vigilance', niveau: 'C', role: 'Attention soutenue' },
+  { famille: 'Mot juste sous charge, prise de parole', niveau: 'C', role: 'Accès lexical en situation proche du quotidien' },
 ] as const;
 
 export interface Reference {
@@ -61,6 +65,10 @@ export const REFERENCES: readonly Reference[] = [
   {
     texte: 'Efstratiadou EA, Papathanasiou I, Holland R, et al. A systematic review of semantic feature analysis therapy studies for aphasia. J Speech Lang Hear Res. 2018;61(5):1261-1278.',
     apport: 'Analyse des traits sémantiques en aphasie ; gains surtout spécifiques aux items travaillés.',
+  },
+  {
+    texte: 'Bherer L, Kramer AF, Peterson MS, et al. Training effects on dual-task performance: are there age-related differences in plasticity of attentional control? Psychol Aging. 2005;20(4):695-709.',
+    apport: 'L’entraînement à priorité variable améliore la conduite de deux tâches simultanées ; fonde l’exercice de double tâche.',
   },
   {
     texte: 'Melby-Lervåg M, Redick TS, Hulme C. Working memory training does not improve performance on measures of intelligence or other measures of “far transfer”. Perspect Psychol Sci. 2016;11(4):512-534.',

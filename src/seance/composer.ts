@@ -2,9 +2,10 @@
  * Composition de la séance du jour. Fonction pure : elle ne lit ni la base ni l'horloge,
  * ce qui permet de tester toutes les règles du programme.
  */
-import { DOMAINES, type Domaine } from '../stockage/types';
-import { ecartJours, versDate, type DateLocale } from '../moteur/dates';
-import { EXERCICES_PAR_DOMAINE, type IdExercice } from './catalogue';
+import { DOMAINES, type Domaine, type ProfilProgramme } from '../stockage/types';
+import { ajouterJours, ecartJours, versDate, type DateLocale } from '../moteur/dates';
+import { EXERCICES, EXERCICES_PAR_DOMAINE, type IdExercice } from './catalogue';
+import { avecRappelFin, encodageActif, encodageDuJour, exercicesDuProfil, poidsRotation, repartitionDesBlocs, vitesseEnEntretien, type PartDomaine } from './programme';
 
 export const DUREE_CIBLE_MS = 4 * 60_000;
 export const DUREE_VITESSE_MS = 4 * 60_000;
@@ -13,13 +14,17 @@ export const CARTES_MAX = 15;
 export const DUREE_COMPORTEMENTALE_MS = 10 * 60_000;
 /** Séances terminées requises avant la première séance comportementale. */
 export const SEANCES_AVANT_COMPORTEMENTAL = 4;
+/** Encodage du début de séance (profil de programme), rappelé en fin de séance. */
+export const DUREE_ENCODAGE_MS = 3 * 60_000;
 
 export type Bloc =
   | { type: 'rappel-differe'; rappelId: string; listeId: string }
   | { type: 'echauffement' }
-  | { type: 'exercice'; exercice: IdExercice; dureeMs: number; role: 'cible' | 'vitesse' | 'maintien' }
+  | { type: 'exercice'; exercice: IdExercice; dureeMs: number; role: 'cible' | 'vitesse' | 'maintien' | 'encodage' | 'entretien' }
   | { type: 'repetition-espacee'; max: number }
-  | { type: 'comportemental'; dureeMs: number };
+  | { type: 'comportemental'; dureeMs: number }
+  /** Rappel, en fin de séance, de ce qui a été appris au début (environ 15 minutes plus tôt). */
+  | { type: 'rappel-fin' };
 
 export interface SeancePassee {
   date: DateLocale;
@@ -36,6 +41,8 @@ export interface EntreeComposition {
   /** Séances terminées, de la plus ancienne à la plus récente. */
   historique: readonly SeancePassee[];
   rappelsDus: readonly { id: string; listeId: string }[];
+  /** Profil de programme : s'il est renseigné, il remplace le domaine prioritaire. */
+  profil?: ProfilProgramme | null;
 }
 
 export type Composition =
@@ -85,9 +92,51 @@ export function exerciceMaintien(domaine: Domaine, rang: number, exclus: readonl
   return 'decision-lexicale';
 }
 
+/** Entretien de la vitesse : une double décision par semaine, si aucune séance des six jours précédents n'en a comporté. */
+export function doubleDecisionHebdomadaire(historique: readonly SeancePassee[], date: DateLocale): boolean {
+  return !historique.some((s) => s.exercices.includes('double-decision') && ecartJours(s.date, date) < 7);
+}
+
+/**
+ * Séance pilotée par le profil de programme :
+ * rappels de la veille, encodage (si la mémoire épisodique est à travailler), trois créneaux ciblés
+ * répartis selon les poids du profil (ou le volet comportemental une fois par semaine), révisions espacées,
+ * puis rappel de l'encodage en fin de séance. Si la vitesse est préservée, la double décision remplace
+ * le dernier créneau une fois par semaine.
+ */
+function composerAvecProfil(e: EntreeComposition, profil: ProfilProgramme): Bloc[] {
+  const rang = e.historique.length;
+  const blocs: Bloc[] = [];
+  for (const r of e.rappelsDus) blocs.push({ type: 'rappel-differe', rappelId: r.id, listeId: r.listeId });
+  const encodage = encodageActif(profil) ? encodageDuJour(rang) : null;
+  if (encodage) blocs.push({ type: 'exercice', exercice: encodage, dureeMs: DUREE_ENCODAGE_MS, role: 'encodage' });
+  if (comportementalDuJour(e.historique, e.date)) {
+    blocs.push({ type: 'comportemental', dureeMs: DUREE_COMPORTEMENTALE_MS });
+  } else {
+    // Le rang ne compte que les séances à créneaux ciblés, pour que la rotation ne saute aucun domaine.
+    const cibles = exercicesDuProfil(profil, e.historique.filter((h) => !h.comportemental).length);
+    if (vitesseEnEntretien(profil) && doubleDecisionHebdomadaire(e.historique, e.date)) {
+      // L'entretien prend la place de l'exercice du domaine le moins prioritaire du jour.
+      const poids = new Map(poidsRotation(profil));
+      let k = cibles.length - 1;
+      for (let i = cibles.length - 1; i >= 0; i--) {
+        if ((poids.get(EXERCICES[cibles[i]!].domaine as never) ?? 0) < (poids.get(EXERCICES[cibles[k]!].domaine as never) ?? 0)) k = i;
+      }
+      cibles[k] = 'double-decision';
+    }
+    for (const c of cibles) {
+      blocs.push({ type: 'exercice', exercice: c, dureeMs: DUREE_CIBLE_MS, role: c === 'double-decision' ? 'entretien' : 'cible' });
+    }
+  }
+  blocs.push({ type: 'repetition-espacee', max: CARTES_MAX });
+  if (encodage && avecRappelFin(encodage)) blocs.push({ type: 'rappel-fin' });
+  return blocs;
+}
+
 export function composerSeance(e: EntreeComposition): Composition {
   if (versDate(e.date).getDay() === e.jourRepos) return { disponible: false, raison: 'repos' };
   if (e.historique.some((s) => s.date === e.date)) return { disponible: false, raison: 'deja-faite' };
+  if (e.profil) return { disponible: true, blocs: composerAvecProfil(e, e.profil) };
 
   const rang = e.historique.length;
   const blocs: Bloc[] = [];
@@ -113,7 +162,30 @@ export function dureeEstimeeMin(blocs: readonly Bloc[]): number {
     if (b.type === 'exercice' || b.type === 'comportemental') ms += b.dureeMs + 30_000;
     else if (b.type === 'echauffement') ms += DUREE_ECHAUFFEMENT_MS + 30_000;
     else if (b.type === 'repetition-espacee') ms += 150_000;
-    else ms += 90_000;
+    else ms += 90_000; // rappels
   }
   return Math.round(ms / 60_000);
+}
+
+/**
+ * Répartition du temps qu'un profil produit en pratique : on compose quatre semaines de séances
+ * (six par semaine) à partir d'un historique vide, puis on additionne les durées par domaine.
+ */
+export function repartitionDuProfil(profil: ProfilProgramme, depart: DateLocale = '2026-01-05'): PartDomaine[] {
+  const historique: SeancePassee[] = [];
+  const blocs: Bloc[] = [];
+  let date = depart;
+  while (historique.length < 24) {
+    const c = composerSeance({ date, jourRepos: 0, domainePrioritaire: 'acces-lexical', historique, rappelsDus: [], profil });
+    if (c.disponible) {
+      blocs.push(...c.blocs);
+      historique.push({
+        date,
+        exercices: c.blocs.flatMap((b) => (b.type === 'exercice' ? [b.exercice] : [])),
+        comportemental: c.blocs.some((b) => b.type === 'comportemental'),
+      });
+    }
+    date = ajouterJours(date, 1);
+  }
+  return repartitionDesBlocs(blocs);
 }

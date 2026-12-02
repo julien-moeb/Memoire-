@@ -18,7 +18,8 @@ export const CONSIGNES: Record<IdExercice, string> = {
   'repetition-espacee':
     'Retrouvez les mots arrivés à échéance. Chaque carte revient à un intervalle qui s’allonge quand vous la réussissez.',
   'n-back': 'Des lettres défilent. Appuyez quand la lettre est la même que celle vue n lettres plus tôt.',
-  'empan-inverse': 'Des chiffres s’affichent un à un. Tapez-les ensuite dans l’ordre inverse.',
+  'empan-inverse':
+    'Des chiffres s’affichent un à un. Tapez-les ensuite dans l’ordre inverse. Appuyez-vous sur ce que vous retenez bien : regroupez les chiffres par deux et visualisez la suite écrite, puis lisez-la de droite à gauche.',
   'mise-a-jour': 'Des lettres défilent, en nombre imprévisible. À la fin, tapez les dernières, dans l’ordre.',
   stroop: "Un nom de couleur s'affiche, écrit dans une encre de couleur. Indiquez la couleur de l'encre, pas le mot.",
   alternance:
@@ -27,4 +28,18 @@ export const CONSIGNES: Record<IdExercice, string> = {
   'liste-strategies': "Vous allez apprendre une liste en appliquant une stratégie d'encodage, puis la rappeler.",
   paragraphe: "Lisez une courte note, comme au bureau. Vous en restituerez ensuite l'essentiel, puis répondrez à quelques questions.",
   'methode-lieux': 'Déposez mentalement chaque élément le long de votre parcours, puis retrouvez-les en le reparcourant.',
+  'empan-complexe':
+    'Jugez chaque calcul (juste ou faux), puis retenez le mot qui le suit. À la fin de la série, écrivez les mots dans l’ordre. Il faut traiter et retenir en même temps : c’est ce qui sollicite la mémoire de travail.',
+  'remise-en-ordre':
+    'Des chiffres et des lettres mélangés s’affichent un à un. Tapez ensuite les chiffres du plus petit au plus grand, puis les lettres dans l’ordre alphabétique.',
+  reperage:
+    'Touchez toutes les cibles indiquées dans la grille, puis validez. Ici, l’exactitude compte davantage que la vitesse : balayez la grille ligne par ligne et vérifiez avant de valider.',
+  vigilance:
+    'Appuyez pour chaque lettre, sauf pour la lettre X, qui est rare. La tâche est volontairement monotone : l’enjeu est de rester présent du début à la fin.',
+  'double-tache-pv':
+    'Deux tâches en même temps : dire si chaque suite de lettres est un mot, et toucher la case qui s’allume. Chaque bloc indique laquelle privilégier ; elles sont d’abord présentées séparément, pour mesurer le coût de leur combinaison.',
+  'mot-juste-charge':
+    'Trouvez le mot qui correspond à la définition, comme dans « Le mot juste ». En même temps, comptez les éclairs qui apparaissent sur un bord de l’écran : leur nombre vous sera demandé de temps à autre.',
+  'prise-parole':
+    'Une situation s’affiche. Préparez-vous quelques secondes, puis parlez à voix haute pendant une minute, comme si votre interlocuteur était en face de vous. Vous noterez ensuite les mots qui vous ont manqué et ce que vous avez fait.',
 };

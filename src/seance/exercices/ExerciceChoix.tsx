@@ -9,9 +9,9 @@ import { ordonnerItems, prochainItem } from '../selection';
 import { resultatVide, type PropsExercice, type ResultatExercice } from '../types';
 import type { IdExercice } from '../catalogue';
 
-export type IdExerciceChoix = Extract<IdExercice, 'decision-lexicale' | 'appariement' | 'go-nogo' | 'stroop' | 'alternance' | 'discrimination' | 'intrus'>;
+export type IdExerciceChoix = Extract<IdExercice, 'decision-lexicale' | 'appariement' | 'go-nogo' | 'stroop' | 'alternance' | 'discrimination' | 'intrus' | 'vigilance'>;
 
-export const EXERCICES_CHOIX: readonly IdExerciceChoix[] = ['decision-lexicale', 'appariement', 'go-nogo', 'stroop', 'alternance', 'discrimination', 'intrus'];
+export const EXERCICES_CHOIX: readonly IdExerciceChoix[] = ['decision-lexicale', 'appariement', 'go-nogo', 'stroop', 'alternance', 'discrimination', 'intrus', 'vigilance'];
 
 const arrondi = (n: number) => Math.round(n * 10) / 10;
 
@@ -36,6 +36,7 @@ export function ExerciceChoix({ id, dureeMs, escalier, alea, vus, onTerminer }: 
     }
     if (id === 'appariement') return (n: number) => G.essaiAppariement(n, alea);
     if (id === 'go-nogo') return (n: number) => G.essaiGoNogo(n, alea);
+    if (id === 'vigilance') return (n: number) => G.essaiVigilance(n, alea);
     if (id === 'stroop') return (n: number) => G.essaiStroop(n, alea);
     if (id === 'alternance') return (n: number, i: number) => G.essaiAlternance(n, alea, i);
     if (id === 'discrimination') {

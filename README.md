@@ -13,6 +13,8 @@ export destiné à une consultation mémoire.
 - Application statique : aucun serveur, aucune base de données distante, aucune analytique, aucun traceur.
 - Toutes les données (résultats, journal, réglages) restent dans le navigateur de l'appareil (IndexedDB).
 - Le changement d'appareil passe par une sauvegarde JSON exportée puis importée (Réglages › Données).
+- Le profil de programme éventuel (Réglages › Profil de programme) est saisi sur l'appareil et n'y quitte pas : il
+  n'est ni versionné, ni présent en clair dans l'export CSV.
 
 ## Installation locale
 
@@ -84,3 +86,7 @@ résultats, elle est donc isolée et testée.
 | 3. Moteur d'exercices | Séance quotidienne composée automatiquement, 19 exercices (dont 14 à difficulté adaptative), révisions espacées, contenu des 30 premiers jours | Livré |
 | 4. Suivi | Courbes par domaine, bilans successifs, annotations, journal complet, volet comportemental (exercices 22 à 24), cartes issues du journal | Livré |
 | 5. Export | Archive CSV avec dictionnaire des variables, synthèse imprimable de deux pages (PDF), sauvegarde contrôlée avant import | Livré |
+| 6. Profil de programme | Niveau par fonction saisi localement, répartition pondérée des créneaux, entretien des fonctions préservées, domaine « attention divisée » | Livré |
+| 7. Nouveaux exercices | Juger et retenir, remise en ordre, repérage, vigilance, double tâche, mot juste sous charge, prise de parole (exercices 25 à 31) | Livré |
+| 8. Encodage et rappel | Encodage quotidien avec indices personnels, rappel de fin de séance libre puis indicé, noms propres à retenir | Livré |
+| 9. Suivi enrichi | Repères de double tâche et de qualité de la nuit dans le journal, fiches de stratégies complémentaires, programme suivi dans la synthèse | Livré |
