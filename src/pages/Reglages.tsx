@@ -130,6 +130,12 @@ export function Reglages() {
             className="h-6 w-11 accent-[var(--c-accent)]"
           />
         </li>
+        <Ligne
+          libelle="Profil de programme"
+          detail={reglages.profil ? 'Actif' : 'Facultatif : répartir le temps selon le niveau de chaque fonction'}
+          href={lien('/reglages/programme')}
+        />
+        <Ligne libelle="Noms à retenir" detail="Noms propres révisés à intervalles croissants" href={lien('/noms')} />
       </ListeGroupee>
 
       <ListeGroupee titre="Mesure" pied="Vérifie la fréquence d'affichage de cet appareil et la régularité des images, dont dépendent les épreuves chronométrées.">
