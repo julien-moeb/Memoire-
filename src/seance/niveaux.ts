@@ -59,3 +59,47 @@ export const listeStrategies = (niveau: number) => ({ longueur: niveau + 7 });
 
 /** Méthode des lieux : 5 à 10 éléments à placer sur le parcours. */
 export const methodeLieux = (niveau: number) => ({ elements: niveau + 4 });
+
+/** Juger et retenir (empan complexe) : 2 à 7 mots à retenir, chacun précédé d'un calcul à juger. */
+export const empanComplexe = (niveau: number) => ({ mots: niveau + 1, delaiJugementMs: 6000, dureeMotMs: 1000 });
+
+/** Remise en ordre : suites de 3 à 9 chiffres et lettres mêlés. */
+export const remiseEnOrdre = (niveau: number) => ({ longueur: niveau + 2 });
+
+/**
+ * Repérage de cibles : une, deux puis trois cibles différentes (paliers de trois niveaux) ;
+ * à l'intérieur d'un palier, la grille s'agrandit (36, 48 puis 60 cases). Environ une case sur cinq est une cible.
+ */
+export const reperage = (niveau: number) => {
+  const n = Math.min(Math.max(Math.round(niveau), 1), 9);
+  const cibles = 1 + Math.floor((n - 1) / 3);
+  const lignes = [6, 8, 10][(n - 1) % 3]!;
+  const colonnes = 6;
+  const cases = lignes * colonnes;
+  return { cibles, lignes, colonnes, cases, tempsMaxMs: Math.round(cases * 900), partCibles: 0.2 };
+};
+
+/** Vigilance : délai de 1 100 à 600 ms, intervalle de 1 200 à 750 ms ; une lettre sur neuf environ est à ignorer. */
+export const vigilance = (niveau: number) => ({
+  delaiMaxMs: interpoler(niveau, 10, 1100, 600),
+  intervalleMs: interpoler(niveau, 10, 1200, 750),
+  partNogo: 0.11,
+});
+
+/**
+ * Deux tâches, une priorité : cadence des mots de 2 800 à 1 600 ms ; durée d'allumage d'une case
+ * de 1 800 à 900 ms ; intervalle moyen entre deux cases de 2 600 à 1 500 ms.
+ */
+export const doubleTachePV = (niveau: number) => ({
+  intervalleMotMs: interpoler(niveau, 8, 2800, 1600),
+  dureeCaseMs: interpoler(niveau, 8, 1800, 900),
+  intervalleCaseMs: interpoler(niveau, 8, 2600, 1500),
+});
+
+/** Indice d'efficience en double tâche ≥ 85 fait monter, < 70 fait descendre. */
+export function niveauApresDoubleTache(niveau: number, mu: number, max: number): number {
+  if (!Number.isFinite(mu)) return niveau;
+  if (mu >= 85) return Math.min(max, niveau + 1);
+  if (mu < 70) return Math.max(1, niveau - 1);
+  return niveau;
+}

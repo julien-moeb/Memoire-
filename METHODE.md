@@ -19,6 +19,10 @@ Ce document est repris dans la page « Méthode » de l'application (`src/pages/
    performance interfère avec l'attention et l'encodage. C'est une hypothèse plausible, non un fait établi ; elle
    justifie un escalier visant environ 80 % de réussite et des messages neutres.
 4. **Une séance par jour au plus, un jour de repos par semaine.**
+5. **Adapter le programme à un profil connu.** Lorsqu'une évaluation externe a déjà situé chaque fonction (préservée,
+   fragile, déficit léger), ce profil peut être saisi dans l'application : le temps d'entraînement se déplace alors des
+   fonctions préservées, entretenues seulement, vers les fonctions fragiles ou déficitaires. Ce profil reste sur
+   l'appareil et n'est jamais exporté en clair.
 
 ## Niveaux de preuve
 
@@ -40,6 +44,10 @@ Ce document est repris dans la page « Méthode » de l'application (`src/pages/
 | Méthode des lieux | B | Stratégie | Adultes sains et âgés |
 | Fluences, décision lexicale, quasi-synonymes et paronymes, intrus, reformulation de registre | C | Mesure, échauffement, entraînement écologique | Paradigmes de mesure ; validité écologique |
 | Mémoire de travail et fonctions exécutives (n-back, empans, Stroop, alternance, go/no-go) | C | Mesure et maintien, faible poids | Transfert lointain non démontré (Melby-Lervåg et al. 2016) |
+| Double tâche à priorité variable (mots et cases) | B | Attention divisée | Bherer et al. 2005, adultes jeunes et âgés |
+| Mémoire de travail avec traitement (juger et retenir, remise en ordre) | C | Mémoire de travail, avec stratégies explicites | Paradigmes d'empan complexe ; transfert lointain non démontré |
+| Attention soutenue (repérage de cibles, vigilance) | C | Attention soutenue | Paradigmes de barrage et de réponse soutenue |
+| Mot juste sous charge, prise de parole chronométrée | C | Accès lexical en situation proche du quotidien | Validité écologique |
 
 ## Bilan
 
@@ -59,7 +67,8 @@ versions étalonnées.
 
 ## Séance quotidienne
 
-Une séance par jour au plus, environ 18 minutes, jamais le jour de repos choisi.
+Une séance par jour au plus, environ 18 minutes (22 avec un profil de programme), jamais le jour de repos choisi.
+Cette section décrit la séance sans profil ; la séance pilotée par un profil est décrite plus bas.
 
 1. **Contexte** (20 s) : heures de sommeil et fatigue, saisies avant l'effort pour ne pas être influencées par la
    performance du jour.
@@ -80,6 +89,31 @@ dans une situation que vous choisissez, puis trois minutes de respiration lente.
 sont maintenues ce jour-là.
 
 Une séance interrompue peut être reprise le jour même : les blocs terminés sont conservés.
+
+### Séance pilotée par un profil de programme
+
+Le profil (Réglages › Profil de programme) attribue à chaque fonction un niveau : préservée (poids 0), fragile
+(poids 2) ou déficit léger (poids 3). Il est saisi par la personne, par exemple d'après une évaluation externe, et n'est
+stocké que dans le navigateur de l'appareil. Quand il est actif, la séance devient :
+
+1. **Contexte**, puis **rappel différé** de la veille s'il y a lieu.
+2. **Encodage** (3 min) si la mémoire épisodique n'est pas indiquée comme préservée : liste avec stratégies et un indice
+   personnel par mot, note à retenir ou méthode des lieux, en rotation.
+3. **Trois créneaux ciblés** (3 × 4 min). Les fonctions de poids non nul se partagent les créneaux par un tourniquet
+   pondéré lissé : sur toute fenêtre, chacune reçoit une part proportionnelle à son poids, et les fonctions sont
+   entrelacées plutôt que groupées. Dans une fonction, les exercices se succèdent d'une occurrence à l'autre.
+4. **Entretien de la vitesse** : si la vitesse est indiquée comme préservée, la double décision revient une fois par
+   semaine, à la place de l'exercice de la fonction de plus faible poids.
+5. **Révisions espacées**, dont les noms propres que vous avez ajoutés (page « Noms à retenir »).
+6. **Rappel de fin de séance** de ce qui a été encodé au début : rappel libre, puis rappel indicé par vos propres
+   indices pour les mots manquants. Ce délai d'une quinzaine de minutes, rempli d'autres tâches, s'ajoute au rappel du
+   lendemain.
+7. **Clôture**.
+
+Le volet comportemental hebdomadaire remplace les créneaux ciblés comme dans la séance sans profil ; il propose alors
+en priorité les fiches de stratégies relatives à l'attention et à l'encodage. La page du profil affiche la
+répartition du temps qui en résulte, calculée par simulation de 24 séances. Retirer le profil rétablit la séance
+décrite plus haut.
 
 ### Adaptation de la difficulté
 
@@ -102,12 +136,19 @@ milieu d'une séquence n'aurait pas de sens.
 | Liste et stratégies | De 8 à 15 mots |
 | Méthode des lieux | De 5 à 10 éléments |
 | Le mot juste, paronymes, intrus | Difficulté des items (1 à 5) |
+| Juger et retenir | De 2 à 6 mots, chacun précédé d'un calcul à juger |
+| Remise en ordre | De 3 à 7 éléments (chiffres et lettres) à restituer triés |
+| Repérage | De 1 à 3 symboles cibles ; grilles de 36 à 60 cases |
+| Vigilance | Délai de 1 100 à 600 ms ; intervalle de 1 200 à 750 ms |
+| Double tâche | Ajustée entre deux blocs (au moins 85 % : niveau supérieur ; moins de 70 % : niveau inférieur) |
+| Le mot juste sous charge | Difficulté des items (1 à 5), comme « Le mot juste » ; éclairs à compter à cadence fixe |
 
 Ces bornes sont des choix de conception destinés à offrir une progression régulière, non des normes.
 
 ### Exercices sans escalier
 
-Les traits sémantiques, la reformulation de registre et la note à retenir se font à votre rythme. Pour la
+Les traits sémantiques, la reformulation de registre, la note à retenir et la prise de parole chronométrée (20 s de
+préparation, 60 s de parole, puis autoévaluation des stratégies employées) se font à votre rythme. Pour la
 reformulation, une grille de trois critères (sens conservé, vocabulaire précis, phrase fluide) sert d'autoévaluation.
 Dans les exercices de mots, le **mode oral** (Réglages) remplace la saisie : vous dites le mot à voix haute, puis
 indiquez si vous l'aviez trouvé. Aucune reconnaissance vocale n'est utilisée, faute de solution entièrement locale.
@@ -213,4 +254,5 @@ elle reste à vérifier.
 | James LE, Burke DM. Phonological priming effects on word retrieval and tip-of-the-tongue experiences in young and older adults. *J Exp Psychol Learn Mem Cogn.* 2000;26(6):1378-1391. | L'amorce phonologique aide à résoudre le mot sur le bout de la langue. | De mémoire |
 | Troyer AK, Moscovitch M, Winocur G. Clustering and switching as two components of verbal fluency. *Neuropsychology.* 1997;11(1):138-146. | Analyse des fluences. | De mémoire |
 | Melby-Lervåg M, Redick TS, Hulme C. Working memory training does not improve performance on measures of intelligence or other measures of "far transfer". *Perspect Psychol Sci.* 2016;11(4):512-534. | Absence de transfert lointain de l'entraînement de la mémoire de travail. | De mémoire |
+| Bherer L, Kramer AF, Peterson MS, et al. Training effects on dual-task performance: are there age-related differences in plasticity of attentional control? *Psychol Aging.* 2005;20(4):695-709. | L'entraînement à priorité variable améliore la conduite de deux tâches simultanées, chez les jeunes comme chez les âgés. | De mémoire |
 | Ferrand L, New B, Brysbaert M, et al. The French Lexicon Project. *Behav Res Methods.* 2010;42(2):488-496. | Référence pour la décision lexicale en français. | De mémoire |

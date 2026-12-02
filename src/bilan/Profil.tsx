@@ -11,7 +11,8 @@ const COURTS: Record<Domaine, string> = {
   vitesse: 'Vitesse',
   'memoire-travail': 'Mém. travail',
   'memoire-episodique': 'Mém. épisodique',
-  attention: 'Attention',
+  attention: 'Att. soutenue',
+  'attention-divisee': 'Att. divisée',
   flexibilite: 'Flexibilité',
 };
 

@@ -9,6 +9,8 @@ import { Journal } from './pages/Journal';
 import { Fiches } from './pages/Fiches';
 import { PageRespiration } from './pages/PageRespiration';
 import { Export } from './pages/Export';
+import { Programme } from './pages/Programme';
+import { Noms } from './pages/Noms';
 import { lazy, Suspense } from 'react';
 
 const PageSeance = lazy(() => import('./pages/Seance').then((m) => ({ default: m.PageSeance })));
@@ -30,6 +32,10 @@ function Ecran() {
         return <Reglages />;
       case '/reglages/affichage':
         return <Affichage />;
+      case '/reglages/programme':
+        return <Programme />;
+      case '/noms':
+        return <Noms />;
       case '/bilan':
         return (
           <Suspense fallback={<p className="p-8 text-center text-texte-2" role="status">Chargement…</p>}>

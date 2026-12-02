@@ -18,9 +18,10 @@ import { CONSIGNES } from '../seance/consignes';
 import * as P from '../seance/persistance';
 import { resultatVide, type PropsExercice, type ResultatExercice } from '../seance/types';
 import { EXERCICES_CHOIX, ExerciceChoix, type IdExerciceChoix } from '../seance/exercices/ExerciceChoix';
-import { Echauffement, MotJuste, Registre, TraitsSemantiques } from '../seance/exercices/Lexicaux';
-import { NBack, SeriesMemoire } from '../seance/exercices/MemoireTravail';
-import { ListeStrategies, MethodeLieux, Paragraphe, RappelDiffere } from '../seance/exercices/Episodique';
+import { Echauffement, MotJuste, PriseParole, Registre, TraitsSemantiques } from '../seance/exercices/Lexicaux';
+import { EmpanComplexe, NBack, SeriesMemoire } from '../seance/exercices/MemoireTravail';
+import { ListeStrategies, MethodeLieux, Paragraphe, RappelDiffere, RappelFin } from '../seance/exercices/Episodique';
+import { DoubleTachePV, MotJusteCharge, Reperage } from '../seance/exercices/Attention';
 import { Revisions } from '../seance/exercices/Revisions';
 import type { EtatEscalier } from '../moteur/escalier';
 import { SeanceComportementale } from '../comportemental/SeanceComportementale';
@@ -47,6 +48,7 @@ const titreBloc = (b: Bloc) =>
   : b.type === 'exercice' ? EXERCICES[b.exercice].titre
   : b.type === 'echauffement' ? EXERCICES.fluence.titre
   : b.type === 'repetition-espacee' ? EXERCICES['repetition-espacee'].titre
+  : b.type === 'rappel-fin' ? 'Rappel de fin de séance'
   : 'Rappel de la liste d’hier';
 
 const consigneBloc = (b: Bloc) =>
@@ -55,9 +57,11 @@ const consigneBloc = (b: Bloc) =>
   : b.type === 'exercice' ? CONSIGNES[b.exercice]
   : b.type === 'echauffement' ? CONSIGNES.fluence
   : b.type === 'repetition-espacee' ? CONSIGNES['repetition-espacee']
+  : b.type === 'rappel-fin'
+    ? "Retrouvez ce que vous avez appris en début de séance. D'abord seul ; puis, pour une liste, avec les indices que vous vous étiez donnés. L'écart entre les deux montre ce que l'indice apporte."
   : 'Lors de votre dernière séance, vous avez appris une liste de mots. Écrivez tous ceux dont vous vous souvenez.';
 
-const exerciceDuBloc = (b: Exclude<Bloc, { type: 'comportemental' }>): IdExercice =>
+const exerciceDuBloc = (b: Exclude<Bloc, { type: 'comportemental' | 'rappel-fin' }>): IdExercice =>
   b.type === 'exercice' ? b.exercice : b.type === 'echauffement' ? 'fluence' : b.type === 'repetition-espacee' ? 'repetition-espacee' : 'liste-strategies';
 
 const formatValeur = (r: ResultatExercice) => (Number.isFinite(r.valeur) ? `${r.valeur} ${r.unite}` : '');
@@ -86,9 +90,9 @@ export function PageSeance() {
       setRang(h.length);
       const ouverte = await P.seanceOuverte(db, date);
       setSeance(ouverte ?? null);
-      setComposition(composerSeance({ date, jourRepos: reglages.jourRepos, domainePrioritaire: reglages.domainePrioritaire, historique: h, rappelsDus: await P.rappelsDus(db, date) }));
+      setComposition(composerSeance({ date, jourRepos: reglages.jourRepos, domainePrioritaire: reglages.domainePrioritaire, historique: h, rappelsDus: await P.rappelsDus(db, date), profil: reglages.profil }));
     })();
-  }, [db, date, reglages.jourRepos, reglages.domainePrioritaire]);
+  }, [db, date, reglages.jourRepos, reglages.domainePrioritaire, reglages.profil]);
 
   useEffect(() => {
     setConcentration(ecran.type !== 'accueil' && ecran.type !== 'fin');
@@ -108,7 +112,7 @@ export function PageSeance() {
 
   const preparerBloc = async (index: number) => {
     const b = blocs[index]!;
-    if (b.type === 'comportemental') {
+    if (b.type === 'comportemental' || b.type === 'rappel-fin') {
       setEcran({ type: 'bloc', index, donnees: { escalier: null, vus: new Map(), cartes: [], motsPerso: [] } });
       return;
     }
@@ -177,7 +181,7 @@ export function PageSeance() {
           {b.type === 'exercice' && (
             <p className="mt-3 text-[0.9375rem] text-texte-2">
               Environ {Math.round(b.dureeMs / 60_000)} minutes · niveau de preuve {EXERCICES[b.exercice].preuve}
-              {b.role === 'vitesse' ? ' · exercice prioritaire' : b.role === 'maintien' ? ' · maintien' : ''}
+              {b.role === 'vitesse' ? ' · exercice prioritaire' : b.role === 'maintien' ? ' · maintien' : b.role === 'entretien' ? ' · entretien hebdomadaire' : b.role === 'encodage' ? ' · redemandé en fin de séance' : ''}
             </p>
           )}
         </Consigne>
@@ -204,10 +208,11 @@ export function PageSeance() {
         {b.type === 'comportemental' && <SeanceComportementale db={db} date={date} onTerminer={() => void apresBloc(ecran.index, null)} />}
         {b.type === 'echauffement' && <Echauffement {...props} />}
         {b.type === 'rappel-differe' && <RappelDiffere listeId={b.listeId} onTerminer={props.onTerminer} />}
+        {b.type === 'rappel-fin' && <RappelFin seanceId={seance!.id} ignorerAccents={reglages.ignorerAccents} onTerminer={(r) => void apresBloc(ecran.index, r)} />}
         {b.type === 'repetition-espacee' && (
           <Revisions cartes={d.cartes} aujourdhui={date} ignorerAccents={reglages.ignorerAccents} modeOral={reglages.modeOral} onTerminer={(r, c) => void apresBloc(ecran.index, r, c)} />
         )}
-        {b.type === 'exercice' && <BlocExercice id={b.exercice} props={props} rang={rang} />}
+        {b.type === 'exercice' && <BlocExercice id={b.exercice} props={props} rang={rang} encodage={b.role === 'encodage'} />}
       </div>
     );
   }
@@ -269,7 +274,7 @@ export function PageSeance() {
       <GrandTitre sousTitre={`Environ ${dureeEstimeeMin(blocs)} minutes`}>Séance du jour</GrandTitre>
       <ListeGroupee titre="Au programme" pied="Le niveau de chaque exercice reprend celui de la veille, un cran en dessous pour les premiers essais, puis s'ajuste pour maintenir environ 80 % de réussite.">
         {blocs.map((b, i) => (
-          <Ligne key={i} libelle={titreBloc(b)} detail={b.type === 'exercice' ? `${EXERCICES[b.exercice].numero === 1 ? 'Prioritaire · ' : ''}${Math.round(b.dureeMs / 60_000)} min` : b.type === 'comportemental' ? 'Hebdomadaire · 10 min' : undefined} valeur={seance?.blocsRealises.includes(P.cleBloc(b, i)) ? 'Fait' : undefined} />
+          <Ligne key={i} libelle={titreBloc(b)} detail={detailBloc(b)} valeur={seance?.blocsRealises.includes(P.cleBloc(b, i)) ? 'Fait' : undefined} />
         ))}
       </ListeGroupee>
       <div className="mt-6">
@@ -289,7 +294,15 @@ export function PageSeance() {
   );
 }
 
-function BlocExercice({ id, props, rang }: { id: IdExercice; props: PropsExercice; rang: number }) {
+function detailBloc(b: Bloc): string | undefined {
+  if (b.type === 'comportemental') return 'Hebdomadaire · 10 min';
+  if (b.type === 'rappel-fin') return 'Environ 1 min 30';
+  if (b.type !== 'exercice') return undefined;
+  const role = b.role === 'vitesse' ? 'Prioritaire · ' : b.role === 'entretien' ? 'Entretien · ' : b.role === 'encodage' ? 'À retenir · ' : '';
+  return `${role}${Math.round(b.dureeMs / 60_000)} min`;
+}
+
+function BlocExercice({ id, props, rang, encodage }: { id: IdExercice; props: PropsExercice; rang: number; encodage: boolean }) {
   if ((EXERCICES_CHOIX as readonly string[]).includes(id)) return <ExerciceChoix id={id as IdExerciceChoix} {...props} />;
   switch (id) {
     case 'double-decision':
@@ -322,11 +335,22 @@ function BlocExercice({ id, props, rang }: { id: IdExercice; props: PropsExercic
       return <NBack {...props} />;
     case 'empan-inverse':
     case 'mise-a-jour':
+    case 'remise-en-ordre':
       return <SeriesMemoire id={id} {...props} />;
+    case 'empan-complexe':
+      return <EmpanComplexe {...props} />;
+    case 'reperage':
+      return <Reperage {...props} />;
+    case 'double-tache-pv':
+      return <DoubleTachePV {...props} />;
+    case 'mot-juste-charge':
+      return <MotJusteCharge {...props} />;
+    case 'prise-parole':
+      return <PriseParole {...props} />;
     case 'liste-strategies':
-      return <ListeStrategies {...props} rang={rang} />;
+      return <ListeStrategies {...props} rang={rang} encodage={encodage} />;
     case 'paragraphe':
-      return <Paragraphe {...props} />;
+      return <Paragraphe {...props} encodage={encodage} />;
     case 'methode-lieux':
       return <MethodeLieux {...props} />;
     default:

@@ -37,7 +37,13 @@ export async function rappelsDus(db: Base, date: DateLocale): Promise<{ id: stri
   const tous = await db.getAll('rappels');
   const dus: { id: string; listeId: string }[] = [];
   for (const r of tous) {
-    if (r.statut !== 'en-attente' || r.echeance > date) continue;
+    if (r.statut !== 'en-attente') continue;
+    if (r.moment === 'seance') {
+      // Un rappel de fin de séance non fait (séance interrompue) ne se reporte pas au lendemain.
+      if (r.apprisLe < date) await db.put('rappels', { ...r, statut: 'expire' });
+      continue;
+    }
+    if (r.echeance > date) continue;
     if (ecartJours(r.echeance, date) > 7) await db.put('rappels', { ...r, statut: 'expire' });
     else dus.push({ id: r.id, listeId: r.listeId });
   }
@@ -47,6 +53,15 @@ export async function rappelsDus(db: Base, date: DateLocale): Promise<{ id: stri
 export function escalierInitial(id: IdExercice): EtatEscalier {
   const def = EXERCICES[id];
   return creerEscalier({ niveauMin: 1, niveauMax: def.niveauMax, niveauInitial: id === 'double-decision' ? 3 : 1, reussitesPourMonter: 3 });
+}
+
+/** Identifiant du rappel de fin de séance créé par l'encodage d'une séance. */
+export const idRappelSeance = (seanceId: string) => `rappel-seance-${seanceId}`;
+
+/** Rappel de fin de séance en attente pour cette séance, s'il existe. */
+export async function rappelDeSeance(db: Base, seanceId: string) {
+  const r = await db.get('rappels', idRappelSeance(seanceId));
+  return r && r.statut === 'en-attente' ? r : null;
 }
 
 /** Escalier repris de la veille et reculé d'un cran (échauffement), ou escalier neuf. */
@@ -127,6 +142,16 @@ export async function enregistrerBloc(
   }
   if (r.rappelListe) {
     await tx.objectStore('rappels').put({ id: `rappel-${seance.id}`, listeId: r.rappelListe, apprisLe: date, echeance: ajouterJours(date, 1), statut: 'en-attente' });
+  }
+  if (r.rappelSeance) {
+    await tx.objectStore('rappels').put({
+      id: idRappelSeance(seance.id), listeId: r.rappelSeance.listeId, apprisLe: date, echeance: date, statut: 'en-attente',
+      moment: 'seance', indices: r.rappelSeance.indices,
+    });
+  }
+  if (cle.endsWith(':rappel-fin')) {
+    const rap = await tx.objectStore('rappels').get(idRappelSeance(seance.id));
+    if (rap) await tx.objectStore('rappels').put({ ...rap, statut: 'fait' });
   }
   if (cle.includes(':rappel:')) {
     const rappelId = cle.split(':rappel:')[1]!;

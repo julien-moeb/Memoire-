@@ -18,7 +18,7 @@ import { EXERCICES } from '../seance/catalogue';
 const LARGEUR = 700;
 const COURTS: Record<(typeof DOMAINES)[number], string> = {
   'acces-lexical': 'Accès lexical', vitesse: 'Vitesse', 'memoire-travail': 'Mém. travail',
-  'memoire-episodique': 'Mém. épisodique', attention: 'Attention', flexibilite: 'Flexibilité',
+  'memoire-episodique': 'Mém. épisodique', attention: 'Att. soutenue', 'attention-divisee': 'Att. divisée', flexibilite: 'Flexibilité',
 };
 const AVERTISSEMENT =
   "Lexique est un outil d'entraînement à usage personnel ; il n'est pas un dispositif médical. Les scores sont des repères internes, comparés uniquement à la ligne de base de la personne, sans norme de population ; ils ne constituent ni une évaluation neuropsychologique ni un diagnostic.";
@@ -78,6 +78,7 @@ export function Synthese() {
       journal: S.syntheseJournal(d.episodes, debut, aujourdhui),
       annotations: d.annotations.filter((a) => dans(a.date)),
       appareils: S.changementsAppareil(d.seances).filter(dans),
+      programme: programmeSuivi(seancesPeriode),
     };
   }, [d, periode, reglages.jourRepos]);
 
@@ -213,7 +214,24 @@ export function Synthese() {
               {c.annotations.length > 0 && ` Annotations : ${c.annotations.map((a) => `${court(a.date)}, ${a.texte}`).join(' ; ')}.`}
             </p>
 
-            <h2 className="mt-4 text-[1rem] font-semibold">Journal du manque du mot</h2>
+            <h2 className="mt-3 text-[1rem] font-semibold">Programme suivi</h2>
+            {c.programme.length === 0 ? (
+              <p className="mt-1 text-[0.8125rem] text-texte-2">Aucun exercice réalisé sur la période.</p>
+            ) : (
+              <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[0.75rem] leading-snug">
+                {c.programme.map((g) => (
+                  <li key={g.domaine}>
+                    <span className="font-semibold" style={{ color: `var(--c-${g.domaine})` }}>{NOMS_DOMAINES[g.domaine]}</span> · {g.total} bloc{g.total > 1 ? 's' : ''}
+                    <span className="text-texte-2"> ({g.exercices.map((e) => `${TITRES[e.id]} ${e.n}`).join(', ')})</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-1 text-[0.6875rem] leading-snug text-texte-2">
+              Nombre de blocs d'exercice réalisés, par domaine. Utile pour interpréter une réévaluation : une épreuve proche d'un exercice entraîné peut progresser par familiarité.
+            </p>
+
+            <h2 className="mt-3 text-[1rem] font-semibold">Journal du manque du mot</h2>
             {c.journal.total === 0 ? (
               <p className="mt-1 text-[0.875rem] text-texte-2">Aucun épisode consigné sur la période.</p>
             ) : (
@@ -259,9 +277,9 @@ function MiniCourbe({ domaine, points, annotations, appareils }: {
     <div>
       <h3 className="text-[0.8125rem] font-semibold" style={{ color: `var(--c-${domaine})` }}>{NOMS_DOMAINES[domaine]}</h3>
       {donnees.length < 2 ? (
-        <p className="flex h-[110px] items-center text-[0.75rem] text-texte-2">Pas assez de séances pour une courbe.</p>
+        <p className="flex h-[92px] items-center text-[0.75rem] text-texte-2">Pas assez de séances pour une courbe.</p>
       ) : (
-        <LineChart width={340} height={110} data={donnees} margin={{ top: 6, right: 8, bottom: 0, left: -24 }}>
+        <LineChart width={340} height={92} data={donnees} margin={{ top: 6, right: 8, bottom: 0, left: -24 }}>
           <XAxis dataKey="t" type="number" scale="time" domain={[debut, fin]} tickCount={4} tickFormatter={(v: number) => court(dateLocale(new Date(v)))} tick={{ fill: 'var(--c-texte-2)', fontSize: 9 }} />
           <YAxis tick={{ fill: 'var(--c-texte-2)', fontSize: 9 }} allowDecimals={false} domain={[(m: number) => Math.min(-1, Math.floor(m)), (m: number) => Math.max(1, Math.ceil(m))]} />
           <ReferenceLine y={0} stroke="var(--c-texte-2)" strokeDasharray="3 3" />
@@ -291,4 +309,23 @@ function Barres({ titre, valeurs }: { titre: string; valeurs: { libelle: string;
       </ul>
     </div>
   );
+}
+
+/** Blocs d'exercice réalisés sur la période, regroupés par domaine (du plus fréquent au moins fréquent). */
+function programmeSuivi(seances: readonly Seance[]) {
+  const parExercice = new Map<string, number>();
+  for (const s of seances) {
+    for (const k of s.blocsRealises) {
+      const id = k.split(':')[1] ?? '';
+      if (id in EXERCICES) parExercice.set(id, (parExercice.get(id) ?? 0) + 1);
+    }
+  }
+  const groupes = new Map<(typeof DOMAINES)[number], { id: string; n: number }[]>();
+  for (const [id, n] of parExercice) {
+    const d = EXERCICES[id as keyof typeof EXERCICES].domaine;
+    groupes.set(d, [...(groupes.get(d) ?? []), { id, n }]);
+  }
+  return [...groupes.entries()]
+    .map(([domaine, exercices]) => ({ domaine, exercices: exercices.sort((a, b) => b.n - a.n), total: exercices.reduce((t, e) => t + e.n, 0) }))
+    .sort((a, b) => b.total - a.total);
 }

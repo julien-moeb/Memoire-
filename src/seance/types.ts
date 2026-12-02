@@ -23,6 +23,8 @@ export interface ResultatExercice {
   cartes: { paquet: string; itemId: string }[];
   /** Liste apprise à rappeler le lendemain. */
   rappelListe: string | null;
+  /** Ce qui a été appris en début de séance, à rappeler en fin de séance, avec vos propres indices. */
+  rappelSeance?: { listeId: string; indices: string[] } | null;
   /** Paires confondues (attendu, choisi) pour la reprogrammation des erreurs. */
   confusions: { attendu: string; choisi: string }[];
 }

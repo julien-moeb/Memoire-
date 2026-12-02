@@ -221,12 +221,15 @@ export const TABLES: readonly Table<unknown>[] = [
       col<Episode>('strategie', 'texte', 'Stratégie employée (identifiant de fiche ou texte libre)', (r) => r.strategie),
       col<Episode>('issue', 'texte', 'immediate (retrouvé vite), differee (plus tard), non-retrouve', (r) => r.issue),
       col<Episode>('notes', 'texte', 'Notes libres', (r) => r.notes),
+      col<Episode>('double_tache', 'booléen', 'Plusieurs choses menées de front (1 = oui, 0 = non, vide = non renseigné)', (r) => (r.doubleTache == null ? null : r.doubleTache)),
+      col<Episode>('qualite_nuit', 'entier', 'Qualité de la nuit précédente, de 1 à 5 (vide = non renseignée)', (r) => r.qualiteNuit ?? null, '1 à 5'),
     ],
   } satisfies Table<Episode>),
   table({
     fichier: 'cartes.csv',
     description: 'Cartes de répétition espacée (algorithme SM-2) et leur état.',
-    lignes: (s) => de<Carte>(s, 'cartes'),
+    // Les noms à retenir concernent des tiers : ils ne quittent pas l'appareil autrement que par la sauvegarde personnelle.
+    lignes: (s) => de<Carte>(s, 'cartes').filter((c) => c.paquet !== 'noms-propres'),
     colonnes: [
       col<Carte>('id', 'texte', 'Identifiant', (r) => r.id),
       col<Carte>('paquet', 'texte', 'Paquet (série de contenu, ou journal pour les mots personnels)', (r) => r.paquet),
@@ -274,6 +277,7 @@ export const TABLES: readonly Table<unknown>[] = [
       col<RappelDiffere>('appris_le', 'date', "Date d'apprentissage", (r) => r.apprisLe),
       col<RappelDiffere>('echeance', 'date', 'Date prévue du rappel', (r) => r.echeance),
       col<RappelDiffere>('statut', 'texte', 'en-attente, fait ou expire', (r) => r.statut),
+      col<RappelDiffere>('moment', 'texte', 'seance (fin de la même séance) ou lendemain', (r) => r.moment ?? 'lendemain'),
     ],
   } satisfies Table<RappelDiffere>),
   table({
@@ -311,9 +315,10 @@ export const TABLES: readonly Table<unknown>[] = [
   } satisfies Table<Lieu>),
   table({
     fichier: 'reglages.csv',
-    description: "Réglages de l'application au moment de l'export.",
+    description: "Réglages de l'application au moment de l'export (le profil de programme, personnel, n'y figure pas ; seule sa présence est indiquée).",
     lignes: (s) => Object.entries(completerReglages(de<Reglages>(s, 'reglages')[0]) as unknown as Record<string, unknown>)
       .filter(([cle]) => cle !== 'id')
+      .map(([cle, valeur]) => (cle === 'profil' ? [cle, valeur ? 'actif' : 'aucun'] as const : [cle, valeur] as const))
       .map(([cle, valeur]) => ({ cle, valeur: typeof valeur === 'object' && valeur !== null ? JSON.stringify(valeur) : valeur })),
     colonnes: [
       col<Reglage>('cle', 'texte', 'Nom du réglage', (r) => r.cle),

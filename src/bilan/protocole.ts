@@ -80,7 +80,7 @@ export const EPREUVES: readonly DefinitionEpreuve[] = [
     dureeMin: 2, metrique: 'erreurs', unite: 'erreurs', sens: 'bas', borneMin: 0, borneMax: 20,
   },
   {
-    id: 'double-tache', partie: 2, domaine: 'attention', titre: 'Double tâche',
+    id: 'double-tache', partie: 2, domaine: 'attention-divisee', titre: 'Double tâche',
     consigne: "Indiquez si chaque chiffre est pair ou impair. Dans la seconde phase, comptez en plus les éclairs qui apparaissent sur le bord de l'écran.",
     dureeMin: 2.5, metrique: 'cout-relatif-pct', unite: '%', sens: 'bas', borneMin: 0, borneMax: 100,
   },

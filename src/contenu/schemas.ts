@@ -7,7 +7,7 @@
 import { z } from 'zod';
 
 const domaine = z.enum([
-  'acces-lexical', 'vitesse', 'memoire-travail', 'memoire-episodique', 'attention', 'flexibilite',
+  'acces-lexical', 'vitesse', 'memoire-travail', 'memoire-episodique', 'attention', 'attention-divisee', 'flexibilite',
 ]).describe('Domaine cognitif principal sollicité');
 
 const identifiant = z

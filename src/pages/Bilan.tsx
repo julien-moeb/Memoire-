@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Bandeau, Bouton, Carte, GrandTitre, ListeGroupee, Ligne, Page } from '../ui/composants';
 import { useApp } from '../etat/contexte';
+import { lien } from '../etat/routeur';
 import { formesBilan } from '../contenu/chargeur';
 import { Deroule, type ResultatPartie } from '../bilan/Deroule';
 import { Plainte } from '../bilan/Plainte';
@@ -161,6 +162,11 @@ export function PageBilan() {
               </select>
             </li>
             <Ligne libelle="Domaine le moins élevé (indicatif)" valeur={NOMS_DOMAINES[rangInterne(scoresDuBilan(dernier))[0] ?? 'acces-lexical']} />
+            <Ligne
+              libelle="Profil de programme"
+              detail={reglages.profil ? 'Actif : il remplace le domaine prioritaire.' : 'Facultatif : répartir le temps selon le niveau de chaque fonction.'}
+              href={lien('/reglages/programme')}
+            />
           </ListeGroupee>
           <ListeGroupee titre="Prochain bilan" pied="Un intervalle de trois mois limite l'effet de familiarité avec les épreuves ; chaque bilan utilise une forme différente.">
             <Ligne libelle="Date conseillée" valeur={conseille ? dateLongue(conseille) : '—'} />

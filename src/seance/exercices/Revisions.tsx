@@ -90,7 +90,7 @@ export function Revisions({ cartes, aujourdhui, ignorerAccents, modeOral, onTerm
         fiche={fiches.get(carte.itemId)!}
         modeOral={modeOral}
         ignorerAccents={ignorerAccents}
-        entete={`Révision ${k + 1} sur ${file.length}${carte.perso ? ' · mot de votre journal' : carte.etat.repetitions === 0 && carte.etat.derniereRevision === null ? ' · nouvelle carte' : ''}`}
+        entete={`Révision ${k + 1} sur ${file.length}${carte.paquet === 'noms-propres' ? ' · nom à retenir' : carte.perso ? ' · mot de votre journal' : carte.etat.repetitions === 0 && carte.etat.derniereRevision === null ? ' · nouvelle carte' : ''}`}
         onIssue={(r) => {
           const q: Qualite = qualiteDepuisIssue({ correcte: r.correcte, indice: r.indice, tempsMs: r.tempsMs, reponseDonnee: r.reponseDonnee });
           revisees.current.push({ ...carte, etat: reviser(carte.etat, q, aujourdhui) });

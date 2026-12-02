@@ -11,6 +11,7 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   ignorerAccents: false,
   modeOral: false,
   derniereSauvegarde: null,
+  profil: null,
 };
 
 const CLE_REPLI = 'lexique.reglages';
