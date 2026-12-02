@@ -243,13 +243,14 @@ export function PageSeance() {
   }
 
   // Accueil de la séance
-  if (!bilanFait) {
+  if (!bilanFait && !reglages.profil) {
     return (
       <Page>
         <GrandTitre>Séance du jour</GrandTitre>
         <Carte>
-          <p className="text-[1.0625rem] leading-relaxed">La séance quotidienne s'appuie sur votre bilan initial, qui fixe votre ligne de base. Terminez d'abord les deux parties du bilan.</p>
-          <div className="mt-4"><Bouton onClick={() => (location.hash = lien('/bilan'))} className="w-full">Aller au bilan</Bouton></div>
+          <p className="text-[1.0625rem] leading-relaxed">La séance quotidienne s'appuie sur votre profil de programme, saisi par exemple d'après un bilan réalisé par un professionnel, ou à défaut sur le bilan intégré.</p>
+          <div className="mt-4"><Bouton onClick={() => (location.hash = lien('/reglages/programme'))} className="w-full">Saisir mon profil</Bouton></div>
+          <div className="mt-2"><Bouton variante="teinte" onClick={() => (location.hash = lien('/bilan'))} className="w-full">Passer le bilan intégré</Bouton></div>
         </Carte>
       </Page>
     );

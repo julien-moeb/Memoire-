@@ -32,12 +32,17 @@ export function Accueil() {
   }, [db, reglages.jourRepos]);
   const enCours = bilans?.find((b) => !b.complet) ?? null;
   const bilanFait = bilans?.some((b) => b.complet) ?? false;
+  /** Un profil de programme saisi d'après un bilan externe suffit à ouvrir les séances. */
+  const profilActif = Boolean(reglages.profil);
+  const seanceOuverte = bilanFait || profilActif;
   const prochain = bilans ? prochainBilanConseille(bilans) : null;
   const detailBilan = enCours
     ? 'Partie 2 à réaliser'
     : bilanFait
       ? `Réalisé ; prochain conseillé le ${prochain ? formatDate(prochain) : '…'}`
-      : "Deux parties d'environ 13 minutes, sur deux jours";
+      : profilActif
+        ? 'Facultatif : votre profil de programme suffit'
+        : "Deux parties d'environ 13 minutes, sur deux jours";
   const aujourdhui = new Date();
   const dateLongue = aujourdhui.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const jourDeRepos = aujourdhui.getDay() === reglages.jourRepos;
@@ -76,19 +81,29 @@ export function Accueil() {
         </div>
       )}
 
-      <ListeGroupee titre="Programme" pied="Le bilan initial établit votre ligne de base personnelle ; la séance quotidienne en dépend.">
-        <Ligne libelle={bilanFait ? 'Bilan et profil' : 'Bilan initial'} detail={detailBilan} href={lien('/bilan')} />
+      <ListeGroupee
+        titre="Programme"
+        pied={seanceOuverte
+          ? 'La séance quotidienne suit votre profil de programme, ou à défaut le domaine prioritaire du bilan.'
+          : 'Pour ouvrir les séances, saisissez votre profil de programme (par exemple d’après un bilan réalisé par un professionnel) ou passez le bilan intégré.'}
+      >
+        <Ligne
+          libelle="Profil de programme"
+          detail={profilActif ? 'Actif' : 'D’après un bilan réalisé par un professionnel'}
+          href={lien('/reglages/programme')}
+        />
+        <Ligne libelle={bilanFait ? 'Bilan et profil' : 'Bilan intégré'} detail={detailBilan} href={lien('/bilan')} />
         <Ligne
           libelle="Séance du jour"
           detail={
-            !bilanFait ? 'Disponible après le bilan initial'
+            !seanceOuverte ? 'Disponible après le profil de programme ou le bilan'
             : jourDeRepos ? 'Jour de repos'
             : seanceDuJour === 'faite' ? 'Faite aujourd’hui'
             : seanceDuJour === 'en-cours' ? 'Commencée : reprendre'
             : 'À faire aujourd’hui'
           }
-          href={bilanFait ? lien('/seance') : undefined}
-          desactive={!bilanFait}
+          href={seanceOuverte ? lien('/seance') : undefined}
+          desactive={!seanceOuverte}
         />
       </ListeGroupee>
 

@@ -92,6 +92,9 @@ Une séance interrompue peut être reprise le jour même : les blocs terminés s
 
 ### Séance pilotée par un profil de programme
 
+Le bilan intégré devient alors facultatif : un profil actif suffit à ouvrir les séances, la ligne de base de chaque
+exercice étant constituée de ses sept premières séances.
+
 Le profil (Réglages › Profil de programme) attribue à chaque fonction un niveau : préservée (poids 0), fragile
 (poids 2) ou déficit léger (poids 3). Il est saisi par la personne, par exemple d'après une évaluation externe, et n'est
 stocké que dans le navigateur de l'appareil. Quand il est actif, la séance devient :
